@@ -1,4 +1,3 @@
-
 /* ================= DATA ================= */
 const S = {
 ko:{
@@ -359,12 +358,13 @@ Object.keys(S3).forEach(l=>Object.assign(S[l],S3[l]));
 
 /* ================= RESEARCH TOPICS STAGE (user's illustration, 1078×765) ================= */
 // label pills baked into the picture, and the area each topic's animation lives in (image pixels)
-const PILL = {cryosphere:[535,60,139,39],wildfire:[497,179,139,39],carbon:[662,251,138,40],drought:[222,187,138,39],urban:[58,387,137,40],airquality:[399,397,127,40],ghg:[636,436,127,40],atmosphere:[827,387,129,39],ocean:[738,649,129,39]};
-const AREA = {atmosphere:[905,355,150,125],wildfire:[478,165,105,90],carbon:[625,280,140,85],cryosphere:[660,135,215,95],drought:[255,290,215,120],urban:[185,465,145,115],airquality:[410,405,135,80],ghg:[665,490,150,90],ocean:[840,625,235,140]};
-const PG={cryosphere:["#f4fcfa","#bfeee6"],wildfire:["#ff4a1c","#ff8a2a","#ffc24a"],carbon:["#d2f4cf","#5fb35a"],drought:["#f1e6b8","#dcb431"],urban:["#ff5f5f","#ff8a1a","#ff6b6b"],airquality:["#e7b9e1","#cbd3aa"],ghg:["#ebe6d4","#c3d0b6"],atmosphere:["#b3c9de","#f1ebb4"],ocean:["#8ff7f7","#ffffff"]};
+const PILL = {weather:[[827,387,129,39]],airquality:[[399,397,127,40]],hazards:[[497,179,139,39]],urban:[[150,387,137,40]],carbon:[[662,251,138,40]],ocean:[[738,649,129,39]],cryosphere:[[535,60,139,39]]};
+const AREA = {weather:[[905,355,150,125]],airquality:[[410,405,135,80]],hazards:[[478,165,105,90],[255,290,215,120],[665,490,150,90]],urban:[[185,465,145,115]],carbon:[[625,280,140,85]],ocean:[[840,625,235,140]],cryosphere:[[660,135,215,95]]};
+const pillGeo=(k,p)=>{ const [x,y,w,h,lab]=p, nm=lab?L(TK[k].n)+" · "+L(lab):L(TK[k].n), est=[...nm].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?16:8.6),0), W=Math.max(w,est+34); return {x:x+w/2-W/2,y,w:W,h,nm}; };
+const PG={cryosphere:["#f4fcfa","#bfeee6"],hazards:["#ff4a1c","#ff8a2a","#ffc24a"],carbon:["#d2f4cf","#5fb35a"],urban:["#ff5f5f","#ff8a1a","#ff6b6b"],airquality:["#e7b9e1","#cbd3aa"],weather:["#b3c9de","#f1ebb4"],ocean:["#8ff7f7","#ffffff"]};
 function pillsHTML(){
-  return TOPICS.map(({k})=>{ const [x,y,w,h]=PILL[k], nm=L(TK[k].n), est=[...nm].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?16:8.6),0), W=Math.max(w,est+34), X=x+w/2-W/2;
-    return `<g class="pill" data-topic="${k}" pointer-events="none"><rect x="${X+1.5}" y="${y+3}" width="${W}" height="${h}" rx="${h/2}" fill="#000" opacity=".22"/><rect x="${X}" y="${y}" width="${W}" height="${h}" rx="${h/2}" fill="url(#pg-${k})" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><text x="${X+W/2}" y="${y+h/2+5.6}" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="600" font-size="16" fill="#111">${esc(nm)}</text></g>`; }).join("");
+  return TOPICS.flatMap(({k})=>PILL[k].map(p=>{ const {x:X,y,w:W,h,nm}=pillGeo(k,p);
+    return `<g class="pill" data-topic="${k}" pointer-events="none"><rect x="${X+1.5}" y="${y+3}" width="${W}" height="${h}" rx="${h/2}" fill="#000" opacity=".22"/><rect x="${X}" y="${y}" width="${W}" height="${h}" rx="${h/2}" fill="url(#pg-${k})" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/><text x="${X+W/2}" y="${y+h/2+5.6}" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="600" font-size="16" fill="#111">${esc(nm)}</text></g>`; })).join("");
 }
 const SX=1078/1684, SY=765/1191;
 const sprite=(c,cls)=>{ const [x0,y0,x1,y1]=IMG.cl[c].box; return `<g class="${cls}"><image href="${IMG.cl[c].d}" x="${(x0*SX).toFixed(1)}" y="${(y0*SY).toFixed(1)}" width="${((x1-x0)*SX).toFixed(1)}" height="${((y1-y0)*SY).toFixed(1)}" preserveAspectRatio="none" filter="url(#fBoil)"/></g>`; };
@@ -381,20 +381,20 @@ function fxLayers(){
   let rays=""; for(let i=0;i<16;i++) rays+=`<path d="M125 300 L${(125+Math.cos(i*Math.PI/8-.06)*120).toFixed(1)} ${(300+Math.sin(i*Math.PI/8-.06)*120).toFixed(1)} L${(125+Math.cos(i*Math.PI/8+.06)*120).toFixed(1)} ${(300+Math.sin(i*Math.PI/8+.06)*120).toFixed(1)}Z"/>`;
   let bub=""; [[612,728],[640,716],[668,730],[700,722]].forEach(([x,y],i)=>{ bub+=`<circle class="a-bubble" style="animation-delay:-${i*.6}s" cx="${x}" cy="${y}" r="3" fill="none" stroke="#fff" stroke-width="1.4"/>`; });
   return `
-<g class="fx" data-fx="atmosphere"><g mask="url(#mTy)"><g class="a-spin"><image href="${IMG.disc}" x="805" y="240" width="216" height="216"/></g></g><image href="${IMG.over}" x="805" y="240" width="216" height="216"/></g>
-<g class="fx" data-fx="wildfire"><circle class="a-glow" cx="448" cy="186" r="78" fill="url(#gFire)"/><g mask="url(#mFlame)"><g class="a-flick"><use href="#rtimg"/></g></g>${sprite("fsmoke","a-smk")}${smoke}</g>
+<g class="fx" data-fx="weather"><g mask="url(#mTy)"><g class="a-spin"><image href="${IMG.disc}" x="805" y="240" width="216" height="216"/></g></g><image href="${IMG.over}" x="805" y="240" width="216" height="216"/></g>
+<g class="fx" data-fx="hazards"><circle class="a-glow" cx="448" cy="186" r="78" fill="url(#gFire)"/><g mask="url(#mFlame)"><g class="a-flick"><use href="#rtimg"/></g></g>${sprite("fsmoke","a-smk")}${smoke}</g>
 <g class="fx" data-fx="carbon"><g mask="url(#mTree)"><g class="a-sway"><use href="#rtimg"/></g></g>${co2(536,226,0)}${co2(582,218,.8)}${co2(612,232,1.6)}</g>
 <g class="fx" data-fx="cryosphere">${sprite("snowc","a-cloud a-slow")}<g clip-path="url(#cSnow)">${snow}</g>${tw}</g>
-<g class="fx" data-fx="drought">${sprite("cloudL","a-cloud a-slow")}<g class="a-rays" fill="#fff6b0" opacity=".28" style="mix-blend-mode:screen">${rays}</g><circle class="a-sun" cx="125" cy="300" r="100" fill="url(#gSun)"/><use href="#rtimg" clip-path="url(#cDrought)" filter="url(#fHeat)"/>${heat(270,345,0)}${heat(330,350,.6)}${heat(395,342,1.2)}${heat(440,330,.3)}</g>
+<g class="fx" data-fx="hazards">${sprite("cloudL","a-cloud a-slow")}<g class="a-rays" fill="#fff6b0" opacity=".28" style="mix-blend-mode:screen">${rays}</g><circle class="a-sun" cx="125" cy="300" r="100" fill="url(#gSun)"/><use href="#rtimg" clip-path="url(#cDrought)" filter="url(#fHeat)"/>${heat(270,345,0)}${heat(330,350,.6)}${heat(395,342,1.2)}${heat(440,330,.3)}</g>
 <g class="fx" data-fx="urban"><circle class="a-glow" cx="205" cy="470" r="115" fill="url(#gHeat)"/><use href="#rtimg" clip-path="url(#cUrban)" filter="url(#fHeat)"/>${heat(150,445,0)}${heat(205,430,.7)}${heat(262,445,1.3)}${heat(232,455,.4)}</g>
-<g class="fx" data-fx="airquality">${sprite("smog","a-cloud a-slow")}${puffs}${haze}</g>
-<g class="fx" data-fx="ghg">${sprite("storm","a-cloud")}<ellipse class="a-cloudflash" cx="640" cy="420" rx="140" ry="42" fill="#fffbe0"/><g clip-path="url(#cRain)"><g class="a-rain" stroke="#e6f4ff" stroke-width="1.4" opacity=".75">${rain}</g></g><use class="a-flash" href="#rtimg" mask="url(#mLight)" filter="url(#fBright)"/>${mol(690,500,"CH₄",0)}${mol(735,520,"CO₂",1)}${mol(612,505,"CO₂",2)}</g>
+<g class="fx" data-fx="airquality">${sprite("smog","a-cloud a-slow")}${puffs}${haze}${mol(452,452,"CH₄",0)}${mol(500,440,"CO₂",1)}${mol(545,455,"NO₂",2)}</g>
+<g class="fx" data-fx="hazards">${sprite("storm","a-cloud")}<ellipse class="a-cloudflash" cx="640" cy="420" rx="140" ry="42" fill="#fffbe0"/><g clip-path="url(#cRain)"><g class="a-rain" stroke="#e6f4ff" stroke-width="1.4" opacity=".75">${rain}</g></g><use class="a-flash" href="#rtimg" mask="url(#mLight)" filter="url(#fBright)"/></g>
 <g class="fx" data-fx="ocean"><g mask="url(#mShip)"><g class="a-bob"><use href="#rtimg"/></g></g><g mask="url(#mBoat)"><g class="a-bob2"><use href="#rtimg"/></g></g><g mask="url(#mFish)"><g class="a-swim"><use href="#rtimg"/></g></g>${bub}<path class="a-wave" d="M870 702 q20 -6 40 0 t40 0 t40 0" fill="none" stroke="#fff" stroke-width="2" opacity=".8"/><path class="a-wave" d="M880 532 q16 -5 32 0 t32 0 t32 0" fill="none" stroke="#fff" stroke-width="1.8" opacity=".8"/></g>`;
 }
 function stage(opts={}){
   const vb=opts.vb||"0 0 1078 765";
   const fm=(id,cx,cy,rx,ry,a=.55)=>`<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1078" height="765"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="url(#gFeather${a===.55?'':'2'})"/></mask>`;
-  const dims=TOPICS.map(({k})=>{ const [cx,cy,rx,ry]=AREA[k]; return `<mask id="dm-${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1078" height="765"><rect width="1078" height="765" fill="#fff"/><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" filter="url(#fSoft)"/>${(()=>{const [x0,y,w0,h]=PILL[k], nmk=L(TK[k].n), est=[...nmk].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?16:8.6),0), w=Math.max(w0,est+34), x=x0+w0/2-w/2;return `<rect x="${x-4}" y="${y-4}" width="${w+8}" height="${h+8}" rx="22" fill="#000"/>`})()}</mask>`; }).join("");
+  const dims=TOPICS.map(({k})=>`<mask id="dm-${k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1078" height="765"><rect width="1078" height="765" fill="#fff"/>${AREA[k].map(([cx,cy,rx,ry])=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#000" filter="url(#fSoft)"/>`).join("")}${PILL[k].map(p=>{const g=pillGeo(k,p);return `<rect x="${g.x-4}" y="${g.y-4}" width="${g.w+8}" height="${g.h+8}" rx="22" fill="#000"/>`;}).join("")}</mask>`).join("");
   return `<svg class="rt" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(t("scene.title"))}: ${TOPICS.map(x=>esc(L(x.n))).join(", ")}">
 <defs>
  <image id="rtimg" href="${IMG.rt}" width="1078" height="765" preserveAspectRatio="none"/>
@@ -419,18 +419,18 @@ function stage(opts={}){
 ${fxLayers()}
 ${pillsHTML()}
 ${TOPICS.map(({k})=>`<rect class="dim" data-topic="${k}" width="1078" height="765" fill="#020a14" mask="url(#dm-${k})"/>`).join("")}
-${opts.interactive===false?"":TOPICS.map(({k})=>{const [cx,cy,rx,ry]=AREA[k]; return `<g class="zone" data-topic="${k}"><ellipse cx="${cx}" cy="${cy}" rx="${rx*.8}" ry="${ry*.8}" fill="transparent" pointer-events="all"/></g>`;}).join("")}
-${opts.interactive===false?"":TOPICS.map(({k})=>{const [x0,y,w0,h]=PILL[k], nmk=L(TK[k].n), est=[...nmk].reduce((a,ch)=>a+(ch.charCodeAt(0)>0x2e80?16:8.6),0), w=Math.max(w0,est+34), x=x0+w0/2-w/2; return `<rect class="ring" data-topic="${k}" x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="${h/2+3}" style="animation-delay:-${(Object.keys(PILL).indexOf(k)*.31).toFixed(2)}s"/><g class="zone pillz" data-topic="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="transparent" pointer-events="all"/></g>`;}).join("")}
+${opts.interactive===false?"":TOPICS.flatMap(({k})=>AREA[k].map(([cx,cy,rx,ry])=>`<g class="zone" data-topic="${k}"><ellipse cx="${cx}" cy="${cy}" rx="${rx*.8}" ry="${ry*.8}" fill="transparent" pointer-events="all"/></g>`)).join("")}
+${opts.interactive===false?"":TOPICS.flatMap(({k},ti)=>PILL[k].map(p=>{const {x,y,w,h}=pillGeo(k,p); return `<rect class="ring" data-topic="${k}" x="${x-3}" y="${y-3}" width="${w+6}" height="${h+6}" rx="${h/2+3}" style="animation-delay:-${(ti*.31).toFixed(2)}s"/><g class="zone pillz" data-topic="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h/2}" fill="transparent" pointer-events="all"/></g>`;})).join("")}
 </svg>`;
 }
-function topicVB(k){ const [cx,cy]=AREA[k]; const w=700,h=300; const x=Math.max(0,Math.min(1078-w,cx-w/2)), y=Math.max(0,Math.min(765-h,cy-h/2)); return `${x} ${y} ${w} ${h}`; }
+function topicVB(k){ const [cx,cy]=AREA[k][0]; const w=700,h=300; const x=Math.max(0,Math.min(1078-w,cx-w/2)), y=Math.max(0,Math.min(765-h,cy-h/2)); return `${x} ${y} ${w} ${h}`; }
 
 /* ================= SMALL ART ================= */
 function photoSVG(i){
   const pal=[["#0f3a63","#2b7bbf","#e06a24"],["#173d2e","#3fa65a","#ffd34d"],["#2a2140","#6b5bd6","#45d69b"]][i%3];
   return `<svg viewBox="0 0 1050 450" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="ph${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${pal[0]}"/><stop offset="1" stop-color="${pal[1]}"/></linearGradient></defs><rect width="1050" height="450" fill="url(#ph${i})"/><circle cx="880" cy="90" r="46" fill="${pal[2]}" opacity=".5"/></svg>`;
 }
-const TART=Object.fromEntries(["urban","carbon","wildfire","atmosphere","ocean","cryosphere","drought","airquality","ghg"].map(k=>[k,"n_"+k]));
+const TART={weather:"n_atmosphere",airquality:"n_airquality",hazards:"n_wildfire",urban:"n_urban",carbon:"n_carbon",ocean:"n_ocean",cryosphere:"n_cryosphere"};
 const bgStyle=k=>`style="--bg:url(${/^data:/.test(NASA["h_"+k])?NASA["h_"+k]:new URL(NASA["h_"+k],location.href).href})"`;
 function newsThumb(n,i){
   const tp=TK[n.t]; return `<img src="${NASA[TART[n.t]]}" alt="" loading="lazy"><span class="tlab">${esc(L(tp.n))}</span>`;
@@ -507,7 +507,7 @@ function splitCap(p){
   x=x.replace(/#[^\s#]+/g,"").replace(/\s{2,}/g," ").trim();
   return [h||(p.src==="linkedin"?"LinkedIn":"Instagram"),x];
 }
-const TOPICK=Object.keys(TK);
+const TOPICK=["weather","airquality","hazards","urban","carbon","ocean","cryosphere"];
 function postThumb(p,i){
   if(p.image) return `<img src="${esc(p.image)}" alt="" loading="lazy">`;
   const k=TOPICK[i%TOPICK.length]; return `<img src="${NASA[TART[k]]}" alt="" loading="lazy">`;
@@ -579,7 +579,7 @@ const TTL={en:0,ko:1,zh:2};
 function secTitle(s){ return LANG==="en"||!s.tr?s.t:s.tr[TTL[LANG]-1]; }
 function refChip(r,id){ const p=id&&PUBS.find(q=>q[0]===id); return p&&p[6]?`<a class="ref" href="${esc(p[6])}" target="_blank" rel="noopener" title="${esc(p[3])}">${esc(r)} ↗</a>`:`<span class="ref">${esc(r)}</span>`; }
 function viewTopic(k){
-  const i = TOPICS.findIndex(x=>x.k===k), x = TOPICS[i], prev = TOPICS[(i+8)%9], next = TOPICS[(i+1)%9], V=TV[k];
+  const i = TOPICS.findIndex(x=>x.k===k), x = TOPICS[i], prev = TOPICS[(i+TOPICS.length-1)%TOPICS.length], next = TOPICS[(i+1)%TOPICS.length], V=TV[k];
   const pubs = V.pubs.map(id=>PUBS.find(p=>p[0]===id)).filter(Boolean);
   const ppl = topicPeople(V.pubs);
   const nOV = V.ov.length;
@@ -608,6 +608,7 @@ function viewTopic(k){
    <div class="wrap t-foot">
      <h2 class="t-h rv"><span>${t("t.people")}</span></h2>
      <ul class="tp-grid">${ppl.map(({m,g,n},j)=>`<li class="tp rv" style="transition-delay:${(j%6)*60}ms">${avatar(m[0],"av")}<div><h4>${esc(nm(m[0]))}</h4><span>${m[4]?esc(m[4]):t(GLAB[g])}</span><small>${t("t.pc").replace("{n}",n)}</small></div></li>`).join("")}</ul>
+     ${projBlock(k)}
      <h2 class="t-h rv"><span>${t("t.pubs")}</span><small>${pubs.length} ${t("pubs.n")}</small></h2>
      <div class="rv t-pubs">${pubs.map(p=>pubHTML(p,p[1])).join("")}</div>
      <h2 class="t-h rv"><span>${t("t.data")}</span></h2><div class="chips rv">${x.s.map(s=>`<span class="chip">${esc(s)}</span>`).join("")}</div>
@@ -642,7 +643,7 @@ function viewPeople(){
    </div>
    <div class="wrap" style="padding-top:clamp(3rem,6vw,5rem)">
      <h3 class="explorers rv">${t("people.explorers")}</h3>
-     ${["researchers","phd","combined","ms","bs"].map(g=>`<div class="grp"><div class="grp-h"><h3>${t("g."+g)}</h3><span>${GROUPS[g].length}</span></div><ul class="mgrid">${GROUPS[g].map(memberItem).join("")}</ul></div>`).join("")}
+     ${["postdoc","phd","combined","exchange","ms","bs","interns"].filter(g=>GROUPS[g].length).map(g=>`<div class="grp"><div class="grp-h"><h3>${t("g."+g)}</h3><span>${GROUPS[g].length}</span></div><ul class="mgrid">${GROUPS[g].map(memberItem).join("")}</ul></div>`).join("")}
      <div class="grp"><div class="grp-h"><h3>${t("g.alumni")}</h3><span>${ALUMNI.length}</span></div>
       <div class="alum-box rv"><div class="scroll-x"><table class="alum"><thead><tr><th>${t("al.name")}</th><th>${t("al.deg")}</th><th>${t("al.topic")}</th><th>${t("al.now")}</th></tr></thead><tbody>${ALUMNI.map(a=>`<tr>${a.map((c,j)=>`<td>${esc(j?c:nm(c))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div></div>
    </div></div>
@@ -719,15 +720,138 @@ function viewJoin(){
   </section>`;
 }
 
+/* ===== v25: research areas regrouped around ongoing projects; postdocs/interns split; alumni status; projects tab ===== */
+(()=>{
+ const MAP={atmosphere:"weather",ghg:"airquality",drought:"hazards",wildfire:"hazards"}, mk=k=>MAP[k]||k;
+ const O=Object.fromEntries(TOPICS.map(x=>[x.k,x]));
+ const cat=(...a)=>({ko:a.flatMap(k=>O[k].a.ko),en:a.flatMap(k=>O[k].a.en),zh:a.flatMap(k=>O[k].a.zh)});
+ const uni=(...l)=>[...new Set(l.flat())];
+ const NT=[
+  {k:"weather",c:"#6f9fd8",n:{ko:"기상·기후",en:"Weather & Climate",zh:"天气与气候"},
+   d:{ko:"태풍, 집중호우, 그리고 변화하는 기후를 연구합니다. 정지궤도 위성 자료를 대기 프로파일과 초단기 예측으로 바꾸고, AI 기상·기후 파운데이션 모델과 수요자 맞춤형 기후정보 서비스를 만듭니다.",en:"Typhoons, heavy rain and a changing climate. We turn geostationary satellite data into atmospheric profiles and nowcasts, and build AI weather–climate foundation models and user-tailored climate information services.",zh:"我们研究台风、强降水与不断变化的气候，把静止卫星数据转化为大气廓线与临近预报，并构建AI天气气候基础模型与面向用户的气候信息服务。"},
+   a:cat("atmosphere"),s:["GK-2A AMI","Himawari-8/9","ERA5","GPM","CMIP6"],p:O.atmosphere.p,m:uni(O.atmosphere.m,["DongWon Choo"])},
+  {k:"airquality",c:"#b49a77",n:{ko:"대기질·온실가스",en:"Air Quality & GHG",zh:"空气质量与温室气体"},
+   d:{ko:"우주에서 대기오염과 온실가스를 봅니다. GEMS 등 정지궤도 위성으로 PM2.5, NO₂, O₃, 암모니아, 에어로졸을 시간 단위로 추정하고, 메탄과 이산화탄소를 배출원 플룸부터 전 지구까지 지도화합니다.",en:"Air pollution and greenhouse gases seen from space. We estimate PM2.5, NO₂, O₃, ammonia and aerosols hour by hour from GEMS and other geostationary sensors, and map methane and CO₂ from single plumes to the whole globe.",zh:"我们从太空观测空气污染与温室气体：利用GEMS等静止卫星逐小时估算PM2.5、NO₂、O₃、氨与气溶胶，并绘制从排放羽流到全球尺度的甲烷与二氧化碳分布。"},
+   a:cat("airquality","ghg"),s:["GEMS","GOCI-II","GK-2A AMI","TROPOMI","GOSAT/GOSAT-2","EMIT"],p:uni(O.airquality.p,O.ghg.p),m:uni(O.airquality.m,O.ghg.m)},
+  {k:"hazards",c:"#ff5a1f",n:{ko:"재난·재해",en:"Disasters & Hazards",zh:"灾害与灾难"},
+   d:{ko:"산불, 가뭄, 집중호우·침수, 산사태까지. 위성과 AI로 자연재해를 감시하고 예측하며, 조기 경보부터 피해 평가까지 재난의 전 과정을 다룹니다.",en:"Wildfire, drought, heavy rain, flooding and landslides. We monitor and forecast natural hazards with satellites and AI, across the whole cycle from early warning to damage assessment.",zh:"从野火、干旱到强降水、洪涝与滑坡，我们利用卫星与AI监测和预测自然灾害，覆盖从早期预警到灾损评估的全过程。"},
+   a:cat("wildfire","drought"),s:["GK-2A AMI","Himawari-8 AHI","VIIRS","SMAP","AMSR2","Sentinel-1/2","ALOS-2 PALSAR-2"],p:uni(O.wildfire.p,O.drought.p),m:uni(O.wildfire.m,O.drought.m)},
+  {k:"urban",c:"#e06a24",n:{ko:"도시·환경보건",en:"Urban & Environmental Health",zh:"城市与环境健康"},
+   d:{ko:"도시에는 열, 사람, 오염, 위험이 모입니다. 도시 열, 인구 이동, 환경 노출을 도시가 실제로 활용할 수 있는 해상도로 지도화하고, GeoAI로 환경보건을 감시합니다.",en:"Cities concentrate heat, people, pollution and risk. We map urban heat, human mobility and environmental exposure at scales cities can act on, and use GeoAI to watch over environmental health.",zh:"城市聚集了热量、人口、污染与风险。我们以城市可直接使用的分辨率绘制城市热、人口流动与环境暴露，并利用GeoAI守护环境健康。"},
+   a:O.urban.a,s:["Landsat 8/9","MODIS LST","GK-2A AMI","ECOSTRESS","Sentinel-2"],p:O.urban.p,m:O.urban.m},
+  {k:"carbon",c:"#3fa65a",n:{ko:"탄소·생태계",en:"Carbon & Ecosystems",zh:"碳与生态系统"},
+   d:{ko:"생태계와 도시는 탄소를 얼마나 흡수하고 배출할까요? 총일차생산량, 바이오매스, 도시 탄소를 설명 가능한 AI로 고해상도 정량화해 탄소중립 계획을 돕습니다.",en:"How much carbon do ecosystems and cities take up and give off? We quantify gross primary productivity, biomass and urban carbon at high resolution with explainable AI to support carbon-neutral planning.",zh:"生态系统与城市吸收和排放多少碳？我们用可解释的AI高分辨率量化总初级生产力、生物量与城市碳，为碳中和规划提供支持。"},
+   a:O.carbon.a,s:O.carbon.s,p:O.carbon.p,m:O.carbon.m},
+  {k:"ocean",c:"#2a8fd6",n:{ko:"해양",en:"Ocean",zh:"海洋"},
+   d:{ko:"연안부터 외해까지 해색, 염분, 수온을 위성으로 추정하고, 센서가 보지 못하는 해양의 3차원 구조를 복원하며, 아열대화되는 한반도 주변 바다의 변화를 추적합니다.",en:"From coastal waters to the open sea, we retrieve ocean colour, salinity and temperature from space, reconstruct the 3D structure sensors cannot see, and track the warming, subtropicalising seas around Korea.",zh:"从近岸到外海，我们利用卫星反演水色、盐度与水温，重建传感器无法直接观测的海洋三维结构，并追踪韩半岛周边日益亚热带化的海洋。"},
+   a:O.ocean.a,s:O.ocean.s,p:O.ocean.p,m:O.ocean.m},
+  {k:"cryosphere",c:"#7fc6e8",n:{ko:"극지·빙권",en:"Polar & Cryosphere",zh:"极地与冰冻圈"},
+   d:{ko:"양극의 해빙이 줄어들고 잘게 부서지고 있습니다. 해빙 농도, 부빙 파편화, 융빙호를 위성으로 감시하고, 딥러닝으로 북극과 남극의 해빙을 예측합니다.",en:"Sea ice is shrinking and breaking apart at both poles. We monitor sea ice concentration, floe fragmentation and melt ponds from space, and forecast Arctic and Antarctic sea ice with deep learning.",zh:"两极海冰正在减少并破碎。我们利用卫星监测海冰密集度、浮冰破碎化与融池，并用深度学习预测南北极海冰。"},
+   a:O.cryosphere.a,s:O.cryosphere.s,p:O.cryosphere.p,m:O.cryosphere.m}
+ ];
+ NT.forEach(x=>x.vb=O[{weather:"atmosphere",hazards:"wildfire"}[x.k]||x.k].vb);
+ TOPICS.length=0; NT.forEach(x=>TOPICS.push(x));
+ Object.keys(TK).forEach(k=>delete TK[k]); TOPICS.forEach(x=>TK[x.k]=x);
+ const M=(...ks)=>({sec:ks.flatMap(k=>TV[k].sec),ov:ks.flatMap(k=>TV[k].ov),pubs:uni(...ks.map(k=>TV[k].pubs)).sort((a,b)=>a-b)});
+ const T2={weather:M("atmosphere"),airquality:M("airquality","ghg"),hazards:M("wildfire","drought"),urban:TV.urban,carbon:TV.carbon,ocean:TV.ocean,cryosphere:TV.cryosphere};
+ Object.keys(TV).forEach(k=>delete TV[k]); Object.assign(TV,T2);
+ PUBS.forEach(p=>{ p[7]=uni(p[7].map(mk)); });
+ NEWS.forEach(n=>n.t=mk(n.t));
+ SDGS.forEach(s=>s[3]=uni(s[3].map(mk)));
+ NASA.h_projects=NASA.n_atmosphere;
+ /* people: postdocs, researchers and undergraduate interns as separate groups */
+ const R=GROUPS.researchers, ek=R.find(m=>m[0]==="Eunjin Kang");
+ GROUPS.postdoc=R.filter(m=>/^Ph\.D/.test(m[1])&&m!==ek);
+ GROUPS.exchange=R.filter(m=>m[0]==="Linghan Song");
+ GROUPS.interns=R.filter(m=>!/^Ph\.D/.test(m[1])&&m[0]!=="Linghan Song");
+ GROUPS.researchers=[];
+ if(ek) ALUMNI.unshift(["Eunjin Kang",ek[1],ek[2],"Postdoc, Dept. of Environmental & Occupational Health Sciences, University of Washington"]);
+ ALUMNI.forEach(a=>{ if(a[0]==="S.M. Sohel Rana") a[3]=""; });
+ /* strings */
+ const add={
+  en:{"t.people":"Current Researchers","nav.projects":"Projects","g.postdoc":"Postdoctoral researchers","g.researchers":"Researchers","g.interns":"Research interns","g.exchange":"Exchange researchers","r.exch":"Exchange researcher","r.postdoc":"Postdoc","r.intern":"Research intern",
+   "card.r.d":"Seven research areas, from weather and disasters to sea ice and carbon, studied with satellites and AI.",
+   "al.status":"Where our alumni are now","al.fac":"Faculty","al.inst":"Research institutes & postdocs","al.ind":"Industry","al.other":"Position not listed","al.ppl":"people",
+   "proj.page":"Ongoing Projects","proj.lede":"Major research projects the IRIS Lab is carrying out now, with national agencies, institutes and industry.","proj.all":"All","proj.n":"ongoing projects","proj.topic":"Ongoing projects in this area",
+   "pt.rnd":"R&D","pt.svc":"Contract research","pt.prog":"Program","pt.sub":"Subcontract","pt.inno":"InnoCORE","pt.uni":"UNIST internal","pt.chal":"Challenge R&D","proj.more":"See all projects"},
+  ko:{"nav.projects":"연구과제","g.postdoc":"박사후연구원","g.researchers":"연구원","g.interns":"연구 인턴","g.exchange":"교환연구원","r.exch":"교환연구원","r.postdoc":"박사후연구원","r.intern":"학부연구생",
+   "card.r.d":"기상과 재난·재해부터 해빙과 탄소까지, 위성과 AI로 연구하는 7개 분야입니다.",
+   "al.status":"졸업생 현황","al.fac":"교수","al.inst":"연구기관·박사후연구원","al.ind":"기업","al.other":"현황 미기재","al.ppl":"명",
+   "proj.page":"진행 중인 연구과제","proj.lede":"IRIS 연구실이 현재 국가기관, 연구기관, 산업체와 함께 수행하고 있는 주요 연구과제입니다.","proj.all":"전체","proj.n":"건 진행 중","proj.topic":"이 분야의 진행 중인 과제",
+   "pt.rnd":"R&D","pt.svc":"용역","pt.prog":"사업","pt.sub":"위탁","pt.inno":"이노코어","pt.uni":"교내 과제","pt.chal":"한계도전 R&D","proj.more":"전체 과제 보기"},
+  zh:{"nav.projects":"科研项目","g.postdoc":"博士后研究人员","g.researchers":"研究人员","g.interns":"科研实习生","g.exchange":"交换研究人员","r.exch":"交换研究人员","r.postdoc":"博士后","r.intern":"科研实习生",
+   "t.people":"现有研究人员","card.r.d":"从天气与灾害到海冰与碳，我们用卫星和AI研究七个方向。",
+   "al.status":"往届成员去向","al.fac":"高校教师","al.inst":"科研机构与博士后","al.ind":"企业","al.other":"未填写","al.ppl":"人",
+   "proj.page":"在研项目","proj.lede":"IRIS实验室目前与国家机构、科研院所及企业合作开展的主要科研项目。","proj.all":"全部","proj.n":"个在研项目","proj.topic":"该方向的在研项目",
+   "pt.rnd":"研发","pt.svc":"委托研究","pt.prog":"项目","pt.sub":"分包","pt.inno":"InnoCORE","pt.uni":"校内项目","pt.chal":"挑战型研发","proj.more":"查看全部项目"}};
+ Object.keys(add).forEach(l=>Object.assign(S[l],add[l]));
+})();
+GLAB.postdoc="r.postdoc"; GLAB.interns="r.intern"; GLAB.exchange="r.exch";
+
+/* alumni status: grouped by where they are now */
+const ALSEC=n=>{ const a=ALUMNI.find(x=>x[0]===n), p=(a&&a[3])||""; if(!p) return "other"; if(/Prof\.|professor/i.test(p)) return "fac"; if(/CJ |Intelligence Development|Corporation|Inc\./.test(p)) return "ind"; return "inst"; };
+function alumStatus(){
+  const g={fac:[],inst:[],ind:[],other:[]}; ALUMNI.forEach(a=>g[ALSEC(a[0])].push(a));
+  return `<div class="al-stat rv"><h4>${t("al.status")}</h4><div class="al-cards">${["fac","inst","ind","other"].map(k=>`<div class="al-c al-${k}"><b>${g[k].length}</b><span>${t("al."+k)}</span>${k!=="other"?`<ul>${g[k].map(a=>`<li><em>${esc(nm(a[0]))}</em>${esc(a[3])}</li>`).join("")}</ul>`:""}</div>`).join("")}</div></div>`;
+}
+
+/* ongoing projects (student fellowships and the AI graduate-school support grant are left out) */
+const PTYPE={rnd:"pt.rnd",svc:"pt.svc",prog:"pt.prog",sub:"pt.sub",inno:"pt.inno",uni:"pt.uni",chal:"pt.chal"};
+const PROJECTS=[
+ ["정지궤도 환경위성 초분광 자료의 딥러닝 기반 고해상도화 프레임워크와 대기질 산출 영향 연구","Deep-learning super-resolution of geostationary hyperspectral environmental-satellite data and its impact on air-quality retrievals","基于深度学习的静止轨道环境卫星高光谱数据高分辨率化框架及其对空气质量反演的影响","2026–2029","rnd",["airquality"]],
+ ["국가기후위기적응정보통합플랫폼 부문별 적응정보 연계·활용체계 개선 연구","Improving how sectoral adaptation information is linked and used in the national climate-crisis adaptation platform","国家气候危机适应信息综合平台分部门适应信息衔接与应用体系改进研究","2026–2031","svc",["weather"]],
+ ["한국형 AI 기상기후 파운데이션 모델 개발","A Korean AI foundation model for weather and climate","韩国型AI天气气候基础模型开发","2026–2028","svc",["weather"]],
+ ["해빙파편화와 환경에의 영향 연구","Sea ice fragmentation and its environmental impacts","海冰破碎化及其环境影响研究","2026–2030","svc",["cryosphere"]],
+ ["환경위성(GEMS) 검증 기반 활용정보 생산 확대 및 고도화","Expanding and advancing GEMS environmental-satellite products through validation","基于验证的环境卫星（GEMS）应用信息生产扩展与升级","2026–2030","svc",["airquality"]],
+ ["도시 복합정보 기반 도시침수 감지 및 예보기술 개발","Urban flood detection and forecasting from integrated urban information","基于城市综合信息的城市内涝探测与预报技术开发","2026–2029","rnd",["hazards","urban"]],
+ ["동남권 미세먼지연구·관리센터 (2단계)","Southeast Korea Fine Dust Research and Management Center (phase 2)","东南圈细颗粒物研究与管理中心（第二阶段）","2026–2028","prog",["airquality"]],
+ ["인공지능 기반 암모니아 농도 산출 및 저감 방안 연구","AI-based ammonia concentration estimation and reduction strategies","基于人工智能的氨浓度反演及减排方案研究","2026–2028","svc",["airquality"]],
+ ["GeoAI(공간정보 인공지능)를 활용한 환경보건 감시 및 평가·관리 기술 개발","GeoAI for environmental-health surveillance, assessment and management","利用GeoAI（空间信息人工智能）的环境健康监测与评估管理技术开发","2026–2027","rnd",["urban","airquality"]],
+ ["InnoCORE AI 국가대표 양성사업: 항공우주 AI전환 연구단","InnoCORE national AI talent program: Aerospace AI Transformation Research Group","InnoCORE AI国家级人才培养项目：航空航天AI转型研究团","2025–2029","inno",["weather"]],
+ ["2050 탄소중립 달성을 위한 에너지 및 디지털트윈/AI 기반 탄소중립 관리기술 개발","Energy, digital-twin and AI technologies for managing the path to 2050 carbon neutrality","面向2050碳中和的能源及数字孪生/AI碳中和管理技术开发","2025–2029","uni",["carbon","urban"]],
+ ["수요자 맞춤형 기후정보 서비스 체계 개발","User-tailored climate information services","面向用户需求的气候信息服务体系开发","2025–2032","rnd",["weather"]],
+ ["기상재해 대응 다중위성 융합활용 기술개발","Multi-satellite fusion for responding to weather disasters","应对气象灾害的多卫星融合应用技术开发","2025–2031","rnd",["weather","hazards"]],
+ ["남극해 급격한 온난화에 대응한 남극 해빙 예측 기술 개발","Antarctic sea ice prediction under rapid Southern Ocean warming","应对南大洋快速变暖的南极海冰预测技术开发","2025–2030","sub",["cryosphere"]],
+ ["AI 기반 한반도 복합기후재해 예측 기술 개발 및 메커니즘 연구","AI prediction of compound climate disasters on the Korean Peninsula and their mechanisms","基于AI的韩半岛复合气候灾害预测技术开发及机理研究","2025–2030","rnd",["hazards","weather"]],
+ ["환경위성(GEMS) 지상농도 산출기법 확대 적용 및 자료 생산","Extending GEMS surface-concentration retrievals and producing the data","环境卫星（GEMS）地面浓度反演方法扩展应用与数据生产","2025–2029","svc",["airquality"]],
+ ["지능화장비 운용을 통한 산사태 현장 데이터 취득 고도화","Smarter landslide field-data collection with intelligent instruments","利用智能化设备提升滑坡现场数据获取能力","2025–2029","rnd",["hazards"]],
+ ["아열대 해양환경 적응 시나리오 개발, 대응책 및 활용체계 구축","Adaptation scenarios, responses and services for a subtropicalising ocean","亚热带化海洋环境适应情景开发、应对措施及应用体系构建","2025–2029","rnd",["ocean"]],
+ ["천리안 2B호 산출물 정확도 향상 연구","Improving the accuracy of GEO-KOMPSAT-2B products","GEO-KOMPSAT-2B 产品精度提升研究","2025–2026","rnd",["airquality","ocean"]],
+ ["다중위성 융합을 통한 NEONSAT 활용 확대 연구","Expanding NEONSAT applications through multi-satellite fusion","通过多卫星融合扩展 NEONSAT 应用研究","2025–2026","svc",["hazards","urban"]],
+ ["과학기계학습을 이용한 극단 기후변화 예측 및 재난위험 맵핑 기술 (CLIMECAST)","CLIMECAST: scientific machine learning for extreme-climate prediction and disaster-risk mapping","CLIMECAST：基于科学机器学习的极端气候变化预测与灾害风险制图技术","2024–2027","chal",["hazards","weather"]],
+ ["관측기반 온실가스 공간정보지도 구축 플랫폼 기술개발","An observation-based platform for greenhouse-gas spatial information maps","基于观测的温室气体空间信息地图构建平台技术开发","2023–2028","rnd",["airquality","carbon"]],
+ ["쿠로시오 해류로 인한 한반도 해양위기 대응기술 개발","Responding to Kuroshio-driven marine crises around the Korean Peninsula","应对黑潮引发的韩半岛海洋危机技术开发","2023–2027","rnd",["ocean"]]
+];
+const pjTitle=p=>LANG==="ko"?p[0]:LANG==="zh"?p[2]:p[1];
+function projCard(p){
+  return `<article class="prj rv"><div class="prj-m"><span class="prj-ty">${esc(t(PTYPE[p[4]]))}</span><span class="prj-yr">${p[3]}</span></div><h3>${esc(pjTitle(p))}</h3><div class="prj-t">${p[5].map(k=>`<a href="#topic-${k}" style="--c:${TK[k].c}">${esc(L(TK[k].n))}</a>`).join("")}</div></article>`;
+}
+let projK="all";
+function viewProjects(){
+  const list=PROJECTS.filter(p=>projK==="all"||p[5].includes(projK));
+  return `<section>
+   <div class="phead has-bg" ${bgStyle("projects")}><div class="wrap inner"><h1>${t("proj.page")}</h1></div></div>
+   <div class="news-page proj-page"><div class="wrap">
+     <p class="proj-lede">${t("proj.lede")} <b>${PROJECTS.length} ${t("proj.n")}</b></p>
+     <div class="filters">${[{k:"all"},...TOPICS].map(x=>`<button type="button" data-pk="${x.k}" aria-pressed="${x.k===projK}">${x.k==="all"?t("proj.all"):esc(L(x.n))} <small>${x.k==="all"?PROJECTS.length:PROJECTS.filter(p=>p[5].includes(x.k)).length}</small></button>`).join("")}</div>
+     <div class="prj-grid">${list.map(projCard).join("")}</div>
+   </div></div>
+  </section>`;
+}
+function projBlock(k){
+  const l=PROJECTS.filter(p=>p[5].includes(k)); if(!l.length) return "";
+  return `<h2 class="t-h rv"><span>${t("proj.topic")}</span><small>${l.length}</small></h2><ul class="tp-proj rv">${l.map(p=>`<li><span>${p[3]} · ${esc(t(PTYPE[p[4]]))}</span>${esc(pjTitle(p))}</li>`).join("")}</ul><p class="rv"><a class="more" href="#projects">${t("proj.more")} →</a></p>`;
+}
+
 /* ================= ROUTER / WIRING ================= */
 let io, carTimer;
-const PAGES=["research","people","news","publications","join"];
+const PAGES=["research","projects","people","news","publications","join"];
 function route(){
   let h=(location.hash||"#research").slice(1);
   if(h==="topics"||h==="apply"){ return; }
   const isTopic = h.startsWith("topic-")&&TK[h.slice(6)];
   const top = isTopic ? "research" : (PAGES.includes(h)?h:"research");
-  app.innerHTML = isTopic ? viewTopic(h.slice(6)) : {research:viewResearch,people:viewPeople,news:viewNews,publications:viewPubs,join:viewJoin}[top]();
+  app.innerHTML = isTopic ? viewTopic(h.slice(6)) : {research:viewResearch,projects:viewProjects,people:viewPeople,news:viewNews,publications:viewPubs,join:viewJoin}[top]();
   document.querySelectorAll(".nav a").forEach(a=>a.setAttribute("aria-current", a.dataset.r===top?"page":"false"));
   document.body.dataset.page = isTopic ? "topic" : top;
   wire(h);
@@ -741,6 +865,7 @@ function render(){
 }
 function wire(h){
   clearInterval(carTimer);
+  app.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{ projK=b.dataset.pk; app.innerHTML=viewProjects(); wire(h); });
   if(io) io.disconnect();
   if("IntersectionObserver" in window && !reduce){
     io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target);} }),{rootMargin:"0px 0px -6% 0px"});
