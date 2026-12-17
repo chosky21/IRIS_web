@@ -729,25 +729,25 @@ function viewJoin(){
  const cat=(...a)=>({ko:a.flatMap(k=>O[k].a.ko),en:a.flatMap(k=>O[k].a.en),zh:a.flatMap(k=>O[k].a.zh)});
  const uni=(...l)=>[...new Set(l.flat())];
  const NT=[
-  {k:"weather",c:"#6f9fd8",n:{ko:"기상·기후",en:"Weather & Climate",zh:"天气与气候"},
+  {k:"weather",c:"#6f9fd8",n:{ko:"기후",en:"Climate",zh:"气候"},
    d:{ko:"태풍, 집중호우, 그리고 변화하는 기후를 연구합니다. 정지궤도 위성 자료를 대기 프로파일과 초단기 예측으로 바꾸고, AI 기상·기후 파운데이션 모델과 수요자 맞춤형 기후정보 서비스를 만듭니다.",en:"Typhoons, heavy rain and a changing climate. We turn geostationary satellite data into atmospheric profiles and nowcasts, and build AI weather–climate foundation models and user-tailored climate information services.",zh:"我们研究台风、强降水与不断变化的气候，把静止卫星数据转化为大气廓线与临近预报，并构建AI天气气候基础模型与面向用户的气候信息服务。"},
    a:cat("atmosphere"),s:["GK-2A AMI","Himawari-8/9","ERA5","GPM","CMIP6"],p:O.atmosphere.p,m:uni(O.atmosphere.m,["DongWon Choo"])},
-  {k:"airquality",c:"#b49a77",n:{ko:"대기질·온실가스",en:"Air Quality & GHG",zh:"空气质量与温室气体"},
+  {k:"airquality",c:"#b49a77",n:{ko:"대기",en:"Atmosphere",zh:"大气"},
    d:{ko:"우주에서 대기오염과 온실가스를 봅니다. GEMS 등 정지궤도 위성으로 PM2.5, NO₂, O₃, 암모니아, 에어로졸을 시간 단위로 추정하고, 메탄과 이산화탄소를 배출원 플룸부터 전 지구까지 지도화합니다.",en:"Air pollution and greenhouse gases seen from space. We estimate PM2.5, NO₂, O₃, ammonia and aerosols hour by hour from GEMS and other geostationary sensors, and map methane and CO₂ from single plumes to the whole globe.",zh:"我们从太空观测空气污染与温室气体：利用GEMS等静止卫星逐小时估算PM2.5、NO₂、O₃、氨与气溶胶，并绘制从排放羽流到全球尺度的甲烷与二氧化碳分布。"},
    a:cat("airquality","ghg"),s:["GEMS","GOCI-II","GK-2A AMI","TROPOMI","GOSAT/GOSAT-2","EMIT"],p:uni(O.airquality.p,O.ghg.p),m:uni(O.airquality.m,O.ghg.m)},
-  {k:"hazards",c:"#ff5a1f",n:{ko:"재난·재해",en:"Disasters & Hazards",zh:"灾害与灾难"},
+  {k:"hazards",c:"#ff5a1f",n:{ko:"재난",en:"Hazards",zh:"灾害"},
    d:{ko:"산불, 가뭄, 집중호우·침수, 산사태까지. 위성과 AI로 자연재해를 감시하고 예측하며, 조기 경보부터 피해 평가까지 재난의 전 과정을 다룹니다.",en:"Wildfire, drought, heavy rain, flooding and landslides. We monitor and forecast natural hazards with satellites and AI, across the whole cycle from early warning to damage assessment.",zh:"从野火、干旱到强降水、洪涝与滑坡，我们利用卫星与AI监测和预测自然灾害，覆盖从早期预警到灾损评估的全过程。"},
    a:cat("wildfire","drought"),s:["GK-2A AMI","Himawari-8 AHI","VIIRS","SMAP","AMSR2","Sentinel-1/2","ALOS-2 PALSAR-2"],p:uni(O.wildfire.p,O.drought.p),m:uni(O.wildfire.m,O.drought.m)},
-  {k:"urban",c:"#e06a24",n:{ko:"도시·환경보건",en:"Urban & Environmental Health",zh:"城市与环境健康"},
+  {k:"urban",c:"#e06a24",n:{ko:"도시",en:"Urban",zh:"城市"},
    d:{ko:"도시에는 열, 사람, 오염, 위험이 모입니다. 도시 열, 인구 이동, 환경 노출을 도시가 실제로 활용할 수 있는 해상도로 지도화하고, GeoAI로 환경보건을 감시합니다.",en:"Cities concentrate heat, people, pollution and risk. We map urban heat, human mobility and environmental exposure at scales cities can act on, and use GeoAI to watch over environmental health.",zh:"城市聚集了热量、人口、污染与风险。我们以城市可直接使用的分辨率绘制城市热、人口流动与环境暴露，并利用GeoAI守护环境健康。"},
    a:O.urban.a,s:["Landsat 8/9","MODIS LST","GK-2A AMI","ECOSTRESS","Sentinel-2"],p:O.urban.p,m:O.urban.m},
-  {k:"carbon",c:"#3fa65a",n:{ko:"탄소·생태계",en:"Carbon & Ecosystems",zh:"碳与生态系统"},
+  {k:"carbon",c:"#3fa65a",n:{ko:"생태계",en:"Ecosystems",zh:"生态系统"},
    d:{ko:"생태계와 도시는 탄소를 얼마나 흡수하고 배출할까요? 총일차생산량, 바이오매스, 도시 탄소를 설명 가능한 AI로 고해상도 정량화해 탄소중립 계획을 돕습니다.",en:"How much carbon do ecosystems and cities take up and give off? We quantify gross primary productivity, biomass and urban carbon at high resolution with explainable AI to support carbon-neutral planning.",zh:"生态系统与城市吸收和排放多少碳？我们用可解释的AI高分辨率量化总初级生产力、生物量与城市碳，为碳中和规划提供支持。"},
    a:O.carbon.a,s:O.carbon.s,p:O.carbon.p,m:O.carbon.m},
   {k:"ocean",c:"#2a8fd6",n:{ko:"해양",en:"Ocean",zh:"海洋"},
    d:{ko:"연안부터 외해까지 해색, 염분, 수온을 위성으로 추정하고, 센서가 보지 못하는 해양의 3차원 구조를 복원하며, 아열대화되는 한반도 주변 바다의 변화를 추적합니다.",en:"From coastal waters to the open sea, we retrieve ocean colour, salinity and temperature from space, reconstruct the 3D structure sensors cannot see, and track the warming, subtropicalising seas around Korea.",zh:"从近岸到外海，我们利用卫星反演水色、盐度与水温，重建传感器无法直接观测的海洋三维结构，并追踪韩半岛周边日益亚热带化的海洋。"},
    a:O.ocean.a,s:O.ocean.s,p:O.ocean.p,m:O.ocean.m},
-  {k:"cryosphere",c:"#7fc6e8",n:{ko:"극지·빙권",en:"Polar & Cryosphere",zh:"极地与冰冻圈"},
+  {k:"cryosphere",c:"#7fc6e8",n:{ko:"빙권",en:"Cryosphere",zh:"冰冻圈"},
    d:{ko:"양극의 해빙이 줄어들고 잘게 부서지고 있습니다. 해빙 농도, 부빙 파편화, 융빙호를 위성으로 감시하고, 딥러닝으로 북극과 남극의 해빙을 예측합니다.",en:"Sea ice is shrinking and breaking apart at both poles. We monitor sea ice concentration, floe fragmentation and melt ponds from space, and forecast Arctic and Antarctic sea ice with deep learning.",zh:"两极海冰正在减少并破碎。我们利用卫星监测海冰密集度、浮冰破碎化与融池，并用深度学习预测南北极海冰。"},
    a:O.cryosphere.a,s:O.cryosphere.s,p:O.cryosphere.p,m:O.cryosphere.m}
  ];
@@ -777,7 +777,7 @@ function viewJoin(){
    "proj.page":"Ongoing Projects","proj.lede":"Major research projects the IRIS Lab is carrying out now, with national agencies, institutes and industry.","proj.all":"All","proj.n":"ongoing projects","proj.topic":"Ongoing projects in this area",
    "pt.rnd":"R&D","pt.svc":"Contract research","pt.prog":"Program","pt.sub":"Subcontract","pt.inno":"InnoCORE","pt.uni":"UNIST internal","pt.chal":"Challenge R&D","proj.more":"See all projects"},
   ko:{"nav.projects":"연구과제","g.postdoc":"박사후연구원","g.researchers":"연구원","g.interns":"연구 인턴","g.exchange":"교환연구원","r.exch":"교환연구원","r.postdoc":"박사후연구원","r.intern":"학부연구생",
-   "card.r.d":"기상과 재난·재해부터 해빙과 탄소까지, 위성과 AI로 연구하는 7개 분야입니다.",
+   "card.r.d":"기후와 재난부터 해빙과 탄소까지, 위성과 AI로 연구하는 7개 분야입니다.",
    "al.status":"졸업생 현황","al.fac":"교수","al.inst":"연구기관·박사후연구원","al.ind":"기업","al.other":"현황 미기재","al.ppl":"명",
    "proj.page":"진행 중인 연구과제","proj.lede":"IRIS 연구실이 현재 국가기관, 연구기관, 산업체와 함께 수행하고 있는 주요 연구과제입니다.","proj.all":"전체","proj.n":"건 진행 중","proj.topic":"이 분야의 진행 중인 과제",
    "pt.rnd":"R&D","pt.svc":"용역","pt.prog":"사업","pt.sub":"위탁","pt.inno":"이노코어","pt.uni":"교내 과제","pt.chal":"한계도전 R&D","proj.more":"전체 과제 보기"},
@@ -845,7 +845,7 @@ function projBlock(k){
   return `<h2 class="t-h rv"><span>${t("proj.topic")}</span><small>${l.length}</small></h2><ul class="tp-proj rv">${l.map(p=>`<li><span>${p[3]} · ${esc(t(PTYPE[p[4]]))}</span>${esc(pjTitle(p))}</li>`).join("")}</ul><p class="rv"><a class="more" href="#projects">${t("proj.more")} →</a></p>`;
 }
 
-Object.assign(NASA,{"m2": "assets/img/65093bc06e10.svg", "m3": "assets/img/852cebbeb8e9.svg", "c_r": "assets/img/209aabe33420.svg", "c_p": "assets/img/a6462da1d114.svg", "c_t": "assets/img/cee37a7f71f5.svg"});
+Object.assign(NASA,{"m1": "assets/img/b45e8e221ffc.svg", "m2": "assets/img/65093bc06e10.svg", "m3": "assets/img/852cebbeb8e9.svg", "c_r": "assets/img/209aabe33420.svg", "c_p": "assets/img/a6462da1d114.svg", "c_t": "assets/img/cee37a7f71f5.svg"});
 /* ================= ROUTER / WIRING ================= */
 let io, carTimer;
 const PAGES=["research","projects","people","news","publications","join"];
