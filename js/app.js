@@ -501,8 +501,10 @@ function loadEmbeds(){
   const s=document.createElement("script"); s.async=true; s.src="https://www.instagram.com/embed.js"; document.body.appendChild(s);
 }
 let postSrc="all";
+function postT(p){ return p.ko!==undefined?(LANG==="ko"?p.ko:p.en):p.text; }
+function postB(p){ if(p.ko===undefined) return p.body||p.text||""; const L=String(postT(p)).split("\n"); return L.slice(1).join("\n").trim()||L[0]; }
 function splitCap(p){
-  const raw=String(p.text||"").replace(/\r/g,"").trim(), lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const raw=String(postT(p)||"").replace(/\r/g,"").trim(), lines=raw.split(/\n+/).map(x=>x.trim()).filter(Boolean);
   let h=p.title||lines[0]||"", x=p.title?lines.join(" "):lines.slice(1).join(" ");
   h=h.replace(/(#[^\s#]+\s*)+$/,"").trim(); if(h.length>110){ x=h.slice(100)+" "+x; h=h.slice(0,100).replace(/\s+\S*$/,"")+"…"; }
   x=x.replace(/#[^\s#]+/g,"").replace(/\s{2,}/g," ").trim();
@@ -515,7 +517,7 @@ function postThumb(p,i){
 }
 function newsCard(p,i){
   const [h,x]=splitCap(p), name=p.src==="linkedin"?"LinkedIn":"Instagram", d=p.date?String(p.date).slice(0,10).replace(/-/g,"."):"";
-  return `<article class="n-card rv"><a href="${esc(p.url)}" target="_blank" rel="noopener" class="n-link" data-pi="${POSTLIST.indexOf(p)}"><div class="thumb">${postThumb(p,i)}<span class="src">${name}</span></div><div class="n-date">${d}</div><h3>${esc(h)}</h3>${x?`<p>${esc(x)}</p>`:""}<span class="more">${t("news.more")} →</span></a></article>`;
+  return `<article class="n-card rv"><a href="#news" class="n-link" data-pi="${POSTLIST.indexOf(p)}"><div class="thumb">${postThumb(p,i)}<span class="src">${name}</span></div><div class="n-date">${d}</div><h3>${esc(h)}</h3>${x?`<p>${esc(x)}</p>`:""}<span class="more">${t("news.more")} →</span></a></article>`;
 }
 function viewResearch(){
   return `<section>
@@ -543,7 +545,7 @@ function viewResearch(){
     ${[1,2,3].map(i=>`<div class="mrow rv${i===2?" flip":""}"><div class="mbox"><h3>${t("how."+i+"t")}</h3><p>${t("how."+i+"d")}</p></div><div class="mart" aria-hidden="true"><img src="${NASA["m"+i]}" alt="" loading="lazy"></div></div>`).join("")}
     <div class="home-proj">
       <div class="hp-h rv"><h3>${t("proj.page")}</h3><span>${PROJECTS.length}${LANG==="ko"?"건":LANG==="zh"?" 项":" projects"}</span></div>
-      <div class="prj-grid hp-grid">${[2,6,14,8,10,21,22,13].map(i=>projCard(PROJECTS[i])).join("")}</div>
+      <div class="prj-grid hp-grid">${[1,5,13,7,9,20,21,12].map(i=>projCard(PROJECTS[i])).join("")}</div>
       <div class="center rv" style="margin-top:1.6rem"><a class="btn hp-more" href="#projects">${t("proj.more")}</a></div>
     </div>
     <div class="center rv" style="margin-top:clamp(2.5rem,5vw,4rem)"><a class="btn" href="#topics">${t("home.cta")}</a></div>
@@ -609,7 +611,7 @@ function viewTopic(k){
    </div></article>`).join("")}
    <div class="wrap t-foot">
      <h2 class="t-h rv"><span>${t("t.people")}</span></h2>
-     <ul class="tp-grid">${ppl.map(({m,g,n},j)=>`<li class="tp rv" style="transition-delay:${(j%6)*60}ms">${avatar(m[0],"av")}<div><h4>${esc(nm(m[0]))}</h4><span>${m[4]?esc(m[4]):t(GLAB[g])}</span></div></li>`).join("")}</ul>
+     <ul class="tp-grid">${ppl.map(({m,g,n},j)=>`<li class="tp rv" style="transition-delay:${(j%6)*60}ms">${avatar(m[0],"av")}<div><h4>${esc(nm(m[0]))}</h4><span>${m[4]?esc(m[4]==="Postdoc"?t("r.postdoc"):m[4]):t(GLAB[g])}</span></div></li>`).join("")}</ul>
      ${projBlock(k)}
      <h2 class="t-h rv"><span>${t("t.pubs")}</span><small>${pubs.length} ${t("pubs.n")}</small></h2>
      <div class="rv t-pubs">${pubs.map(p=>pubHTML(p,p[1])).join("")}</div>
@@ -622,8 +624,9 @@ function viewTopic(k){
 const KONAME={"Miae Kim": "김미애", "Seonyoung Park": "박선영", "Sanggyun Lee": "이상균", "Sumin Park": "박수민", "Eunna Jang": "장은나", "Junghee Lee": "이정희", "Cheolhee Yoo": "유철희", "Yeji Shin": "신예지", "Seohui Park": "박서희", "Juhyun Lee": "이주현", "Daehyeon Han": "한대현", "Yoojin Kang": "강유진", "Dongjin Cho": "조동진", "Minso Shin": "신민소", "Sanghyeon Song": "송상현", "Youngjun Kim": "김영준", "Seongmun Sim": "심성문", "Jaese Lee": "이재세", "Sihun Jung": "정시훈", "Yeonsu Lee": "이연수", "Hyunyoung Choi": "최현영", "Bokyung Son": "손보경", "Yuwei Kong": "Yuwei Kong (Vera)", "Taejun Sung": "성태준", "Eunjin Kang": "강은진", "Woohyeok Kim": "김우혁", "Dukwon Bae": "배덕원", "Siwoo Lee": "이시우", "Yejin Kim": "김예진", "Minki Choo": "추민기", "Sejeong Bae": "배세정", "Seyoung Yang": "양세영", "So-Hyun Kim": "김소현", "Jiwon Lee": "이지원", "Soomin Hwang": "황수민", "Youngseok Kim": "김영석", "Sihyun Lee": "이시현", "Haneul Cho": "조하늘", "Hwanhee Cho": "조환희", "Garyung Lee": "이가령", "Gyeongbin Lee": "이경빈", "Inchae Chung": "정인채", "Sujeong Park": "박수정", "Huijung Kim": "김희정", "Sun Jegal": "제갈선", "Seohyeon Yun": "윤서현", "Yujung Koo": "구유정", "Juhyeon Park": "박주현", "Seungyeon Kang": "강승연", "DongWon Choo": "추동원", "Sungwon Cho": "조성원", "Dongun Lee": "이동언"};
 const nm=n=>LANG==="ko"&&KONAME[n]?KONAME[n]:n;
 function memberItem([n,deg,topic,mail,role]){
-  const iris=/^Ph\.D\. \d{4}/.test(deg||"");
-  return `<li class="mc rv">${avatar(n,"av")}${role||iris?`<div class="roles-t">${role?`<span class="role">${esc(role)}</span>`:""}${iris?`<span class="role iris">${t("m.iris")}</span>`:""}</div>`:""}<h4>${esc(nm(n))}</h4>${deg?`<span class="deg">${esc(deg)}</span>`:""}<dl><dt>Research Topic</dt><dd>${esc(topic)}</dd>${mail?`<dt>Contact</dt><dd class="mail"><a href="mailto:${esc(mail)}">${esc(mail)}</a></dd>`:""}</dl></li>`;
+  const iris=/^Ph\.D\. \d{4}/.test(deg||""), lm=["Soomin Hwang","Gyeongbin Lee"].includes(n);
+  if(role==="Postdoc") role="";
+  return `<li class="mc rv${lm?" lm-card":""}">${avatar(n,"av")}${role||iris||lm?`<div class="roles-t">${lm?`<svg class="lm-rib" viewBox="0 0 300 84" role="img" aria-label="${esc(t("m.lm"))}"><path d="M48,30 L4,37 L20,56 L8,76 L52,70 Z" fill="#9c3a18"/><path d="M252,30 L296,37 L280,56 L292,76 L248,70 Z" fill="#9c3a18"/><path d="M34,57 L52,70 L52,57 Z M266,57 L248,70 L248,57 Z" fill="#6e2810"/><path d="M34,27 Q150,-6 266,27 L266,57 Q150,24 34,57 Z" fill="#d75e34"/><path d="M34,27 Q150,-6 266,27 L266,33 Q150,0 34,33 Z" fill="#fff" fill-opacity=".14"/><path id="lmp" d="M30,50 Q150,17 270,50" fill="none"/><text font-size="15.5" font-weight="700" letter-spacing="2.4" fill="#fff" text-anchor="middle"><textPath href="#lmp" startOffset="50%">${esc(t("m.lm").toUpperCase())}</textPath></text></svg>`:""}${role?`<span class="role">${esc(role==="Postdoc"?t("r.postdoc"):role)}</span>`:""}${iris?`<span class="role iris">${t("m.iris")}</span>`:""}</div>`:""}<h4>${esc(nm(n))}</h4>${deg?`<span class="deg">${esc(deg)}</span>`:""}<dl><dt>Research Topic</dt><dd>${esc(topic)}</dd>${mail?`<dt>Contact</dt><dd class="mail"><a href="mailto:${esc(mail)}">${esc(mail)}</a></dd>`:""}</dl></li>`;
 }
 function viewPeople(){
   const slides=NASA.groups.map((g,i)=>`<img src="${g}" alt="${esc(t("photo.cap"))} ${i+1}"${i?' loading="lazy"':""}>`);
@@ -776,6 +779,7 @@ function viewJoin(){
  GROUPS.researchers=[];
  if(ek) ALUMNI.unshift(["Eunjin Kang",ek[1],ek[2],"Postdoc, Dept. of Environmental & Occupational Health Sciences, University of Washington"]);
  ALUMNI.forEach(a=>{ if(a[0]==="S.M. Sohel Rana") a[3]=""; });
+ ALUMNI.forEach(a=>{ if(a[0]==="Seongmun Sim") a[3]="Team Lead, GEO Analysis Team, Nara Space Technology"; });
  /* strings */
  const add={
   en:{"t.people":"Current Researchers","nav.projects":"Projects","g.postdoc":"Postdoctoral researchers","g.researchers":"Researchers","g.interns":"Research interns","g.exchange":"Exchange researchers","r.exch":"Exchange researcher","r.postdoc":"Postdoc","r.intern":"Research intern",
@@ -807,7 +811,6 @@ function alumStatus(){
 /* ongoing projects (student fellowships and the AI graduate-school support grant are left out) */
 const PTYPE={rnd:"pt.rnd",svc:"pt.svc",prog:"pt.prog",sub:"pt.sub",inno:"pt.inno",uni:"pt.uni",chal:"pt.chal"};
 const PROJECTS=[
- ["정지궤도 환경위성 초분광 자료의 딥러닝 기반 고해상도화 프레임워크와 대기질 산출 영향 연구","Deep-learning super-resolution of geostationary hyperspectral environmental-satellite data and its impact on air-quality retrievals","基于深度学习的静止轨道环境卫星高光谱数据高分辨率化框架及其对空气质量反演的影响","2026–2029","rnd",["airquality"]],
  ["국가기후위기적응정보통합플랫폼 부문별 적응정보 연계·활용체계 개선 연구","Improving how sectoral adaptation information is linked and used in the national climate-crisis adaptation platform","国家气候危机适应信息综合平台分部门适应信息衔接与应用体系改进研究","2026–2031","svc",["weather"]],
  ["한국형 AI 기상기후 파운데이션 모델 개발","A Korean AI foundation model for weather and climate","韩国型AI天气气候基础模型开发","2026–2028","svc",["weather"]],
  ["해빙파편화와 환경에의 영향 연구","Sea ice fragmentation and its environmental impacts","海冰破碎化及其环境影响研究","2026–2030","svc",["cryosphere"]],
@@ -825,7 +828,7 @@ const PROJECTS=[
  ["환경위성(GEMS) 지상농도 산출기법 확대 적용 및 자료 생산","Extending GEMS surface-concentration retrievals and producing the data","环境卫星（GEMS）地面浓度反演方法扩展应用与数据生产","2025–2029","svc",["airquality"]],
  ["지능화장비 운용을 통한 산사태 현장 데이터 취득 고도화","Smarter landslide field-data collection with intelligent instruments","利用智能化设备提升滑坡现场数据获取能力","2025–2029","rnd",["hazards"]],
  ["아열대 해양환경 적응 시나리오 개발, 대응책 및 활용체계 구축","Adaptation scenarios, responses and services for a subtropicalising ocean","亚热带化海洋环境适应情景开发、应对措施及应用体系构建","2025–2029","rnd",["ocean"]],
- ["천리안 2B호 산출물 정확도 향상 연구","Improving the accuracy of GEO-KOMPSAT-2B products","GEO-KOMPSAT-2B 产品精度提升研究","2025–2026","rnd",["airquality","ocean"]],
+ ["천리안 2B호 산출물 정확도 향상 연구","Improving the accuracy of GEO-KOMPSAT-2B products","GEO-KOMPSAT-2B 产品精度提升研究","2025–2026","rnd",["ocean"]],
  ["다중위성 융합을 통한 NEONSAT 활용 확대 연구","Expanding NEONSAT applications through multi-satellite fusion","通过多卫星融合扩展 NEONSAT 应用研究","2025–2026","svc",["hazards","urban"]],
  ["과학기계학습을 이용한 극단 기후변화 예측 및 재난위험 맵핑 기술 (CLIMECAST)","CLIMECAST: scientific machine learning for extreme-climate prediction and disaster-risk mapping","CLIMECAST：基于科学机器学习的极端气候变化预测与灾害风险制图技术","2024–2027","chal",["hazards","weather"]],
  ["관측기반 온실가스 공간정보지도 구축 플랫폼 기술개발","An observation-based platform for greenhouse-gas spatial information maps","基于观测的温室气体空间信息地图构建平台技术开发","2023–2028","rnd",["airquality","carbon"]],
@@ -869,9 +872,60 @@ if(typeof TV!=="undefined"&&TV.urban&&Array.isArray(TV.urban.pubs)&&!TV.urban.pu
  const ix=id=>PUBS.findIndex(p=>p[0]===id);
  [["hazards",249],["urban",250],["cryosphere",251],["carbon",252]].forEach(([k,id])=>{ const V=TV[k]; if(V&&Array.isArray(V.pubs)&&!V.pubs.includes(id)){ V.pubs.push(id); V.pubs.sort((a,b)=>ix(a)-ix(b)); } });
 })();
+// v40: soil-moisture section — add Lee et al., 2026 (ASTRA, JAG) (user, 2026-12-18)
+(()=>{ Object.values(TV).forEach(V=>(V.sec||[]).forEach(s=>{ if(s.t!=="Soil Moisture Retrieval") return;
+  s.p[1]="We trying to improve those SM data accuracy (Lee et al., 2022) and availability (Lee et al., 2024; Lee at al., 2026) by incorporating three main data sources—ground measurement, satellite measurement, and numerical models—with state-of-the-art deep-learning (DL) algorithms.";
+  s.p[2]="Furthermore, we trying to understand how the DL model works—Generally regarded as a “black-box”—by inversely tracking DL models with physical equations (Lee at al., 2024; Lee at al., 2026).";
+  if(!s.refs.includes("Lee et al., 2026")){ s.refs.push("Lee et al., 2026"); s.rid=(s.rid||[]).concat([10]); }
+ })); })();
+/* v44: split the merged Wix entry 24 into the biomass paper (24) and the SSS paper (254) */
+(function(){const i=PUBS.findIndex(p=>p[0]===24);if(i<0||PUBS.some(p=>p[0]===254))return;const o=PUBS[i];
+PUBS[i]=[24,2025,"Ma, Ye; Im, Jungho; Zhen, Zhen; Zhao, Yinghui","A framework for upscaling aboveground biomass from an individual tree to landscape level and qualifying the multiscale spatial uncertainties for secondary forests","Geo-spatial Information Science","28(1), 97–116","https://doi.org/10.1080/10095020.2024.2449447",["carbon"],o[8]];
+PUBS.splice(i,0,[254,2025,"Jung, Sihun; Kim, So-Hyun; Jang, Eunna; Lee, Jaese; Han, Daehyeon; Im, Jungho","Robust daily satellite sea surface salinity reconstruction using deep learning in low-salinity coastal regions","Marine Pollution Bulletin","221, 118462","https://doi.org/10.1016/j.marpolbul.2025.118462",["ocean"],""]);
+const ix=id=>PUBS.findIndex(p=>p[0]===id);
+if(typeof TV!=="undefined"){[["ocean",254],["carbon",24]].forEach(([k,id])=>{const t=TV[k];if(t&&Array.isArray(t.pubs)&&!t.pubs.includes(id)){t.pubs.push(id);t.pubs.sort((a,b)=>ix(a)-ix(b));}});}
+})();
+/* v45: SSS section's "Jung et al., 2025" chip points to the SSS paper (254) */
+(function(){const s=TV.ocean&&TV.ocean.sec&&TV.ocean.sec.find(x=>/Salinity/.test(x.t));if(s&&s.rid&&s.rid[0]===29)s.rid[0]=254;})();
+/* v46: full stops on SSS section sentences */
+(function(){const s=TV.ocean&&TV.ocean.sec&&TV.ocean.sec.find(x=>/Salinity/.test(x.t));if(s&&Array.isArray(s.p))s.p=s.p.map(x=>typeof x==="string"&&/[A-Za-z)]$/.test(x.trim())?x.trim()+".":x);})();
+/* v47: biomass paper (24) is 2024 (user); move it to the top of the 2024 papers */
+(function(){const i=PUBS.findIndex(p=>p[0]===24);if(i<0||PUBS[i][1]===2024)return;const e=PUBS.splice(i,1)[0];e[1]=2024;e[6]="https://www.tandfonline.com/doi/full/10.1080/10095020.2024.2449447";
+const j=PUBS.findIndex(p=>p[1]<=2024);PUBS.splice(j<0?PUBS.length:j,0,e);
+const ix=id=>PUBS.findIndex(p=>p[0]===id);if(TV.carbon&&Array.isArray(TV.carbon.pubs))TV.carbon.pubs.sort((a,b)=>ix(a)-ix(b));})();
+/* v48 (user, 2026-12-18): area renames Weather / Atmospheric composition / Land surface; soil moisture, ET, land cover -> Land surface */
+(function(){const T=k=>TOPICS.find(x=>x.k===k);
+const w=T("weather"),a=T("airquality"),c=T("carbon");
+if(w){w.n={ko:"기상",en:"Weather",zh:"气象"};
+ w.d={ko:"태풍, 집중호우, 구름과 강수 같은 대기 기상 현상을 연구합니다. 정지궤도 위성 자료를 대기 프로파일과 초단기 예측으로 바꾸고, AI 기상·기후 파운데이션 모델과 수요자 맞춤형 기후정보 서비스를 만듭니다.",en:"Typhoons, heavy rain, clouds and precipitation. We turn geostationary satellite data into atmospheric profiles and nowcasts, and build AI weather–climate foundation models and user-tailored climate information services.",zh:"我们研究台风、强降水、云与降水等天气现象，把静止卫星数据转化为大气廓线与临近预报，并构建AI天气–气候基础模型和面向用户的气候信息服务。"};}
+if(a){a.n={ko:"대기 조성",en:"Atmospheric composition",zh:"大气成分"};}
+if(c){c.n={ko:"지표",en:"Land surface",zh:"地表"};
+ c.d={ko:"육지 표면의 탄소와 물 순환을 봅니다. 탄소 플럭스와 저장량, 토지피복, 토양수분, 엽면적지수(LAI), 증발산(ET)을 위성과 설명 가능한 AI로 고해상도 정량화해 탄소중립과 물 관리를 돕습니다.",en:"Carbon and water at the land surface. We quantify carbon fluxes and stocks, land cover, soil moisture, leaf area index (LAI) and evapotranspiration (ET) at high resolution with satellites and explainable AI, supporting carbon-neutral planning and water management.",zh:"我们关注陆地表面的碳与水循环，利用卫星与可解释AI高分辨率量化碳通量与碳储量、土地覆盖、土壤水分、叶面积指数（LAI）与蒸散发（ET），为碳中和与水资源管理提供支持。"};
+ if(c.s&&!c.s.includes("SMAP"))c.s=c.s.concat(["SMAP","AMSR2"]);}
+const h=T("hazards");if(h){h.d={ko:"산불, 가뭄, 집중호우·침수, 산사태까지. 위성과 AI로 자연재해를 감시하고 예측하며, 조기 경보부터 피해 평가까지 재난의 전 과정을 다룹니다.",en:"Wildfire, drought, flooding and landslides. We monitor and forecast natural hazards with satellites and AI, across the whole cycle from early warning to damage assessment.",zh:"从野火、干旱到洪涝与滑坡，我们利用卫星与AI监测和预测自然灾害，覆盖从早期预警到灾损评估的全过程。"};}
+const H=TV.hazards,C=TV.carbon;if(!H||!C)return;
+const oi=(H.ov||[]).findIndex(o=>/Soil moisture/i.test(o[0]));if(oi>=0&&C.ov)C.ov.push(H.ov.splice(oi,1)[0]);
+const si=H.sec.findIndex(s=>/Soil Moisture/.test(s.t));if(si>=0)C.sec.push(H.sec.splice(si,1)[0]);
+const MOVE=[10,16,41,44,97,124,181,183,189,190,193,199],ADD=[48,145,157,162,224,237];
+const P=id=>PUBS.find(p=>p[0]===id);
+MOVE.forEach(id=>{const p=P(id);if(!p)return;p[7]=[...new Set(p[7].map(t=>t==="hazards"?"carbon":t))];H.pubs=H.pubs.filter(x=>x!==id);if(!C.pubs.includes(id))C.pubs.push(id);});
+ADD.forEach(id=>{const p=P(id);if(!p)return;if(!p[7].includes("carbon"))p[7].push("carbon");if(!C.pubs.includes(id))C.pubs.push(id);});
+const ix=id=>PUBS.findIndex(p=>p[0]===id);C.pubs.sort((a,b)=>ix(a)-ix(b));
+})();
+
+/* v51 (lab member feedback, 2026-12-18): PM2.5 GOCI paper -> Atmospheric composition; alumni positions */
+(function(){const P=PUBS.find(p=>p[0]===80);if(P){P[3]="Retrieval of hourly PM2.5 using top-of-atmosphere reflectance from geostationary ocean color imagers I and II";P[7]=["airquality"];}
+Object.keys(TV).forEach(k=>{if(TV[k].pubs)TV[k].pubs=TV[k].pubs.filter(x=>x!==80);});
+const A=TV.airquality;if(A&&A.pubs){A.pubs.push(80);const ix=id=>PUBS.findIndex(p=>p[0]===id);A.pubs.sort((a,b)=>ix(a)-ix(b));}
+ALUMNI.forEach(a=>{if(a[0]==="Seohui Park")a[3]="Department of Atmospheric, Oceanic and Earth Sciences, George Mason University";if(a[0]==="Sanghyeon Song")a[3]="Department of Civil Engineering, McGill University";});
+})();
 
 Object.assign(NASA,{"m1": "assets/img/b45e8e221ffc.svg", "m2": "assets/img/65093bc06e10.svg", "m3": "assets/img/852cebbeb8e9.svg", "c_r": "assets/img/209aabe33420.svg", "c_p": "assets/img/a6462da1d114.svg", "c_t": "assets/img/cee37a7f71f5.svg"});
 (()=>{const F={"249": "assets/img/57bcb4e59c06.webp", "250": "assets/img/76656722b473.webp", "251": "assets/img/71efbd158387.webp", "252": "assets/img/3e0693dc9925.webp", "253": "assets/img/d5f71a852b7b.webp"};PUBS.forEach(p=>{if(F[p[0]])p[8]=F[p[0]];});})();
+Object.assign(FIG,{"drought-4": "assets/img/ebdc31489aff.webp"});
+(()=>{const G={"2": "assets/img/5a359e48681b.webp"};Object.keys(G).forEach(i=>{NASA.groups[+i]=G[i];});})();
+Object.assign(S.en,{"m.lm":"Lab manager"});Object.assign(S.ko,{"m.lm":"랩장"});Object.assign(S.zh,{"m.lm":"实验室负责人"});
+document.addEventListener("click",e=>{const b=e.target.closest(".nb-prev,.nb-next");if(!b)return;e.preventDefault();const g=b.closest(".nb-gal"),im=[...g.querySelectorAll("img")],n=im.length;let i=(+g.dataset.i+(b.classList.contains("nb-next")?1:n-1))%n;g.dataset.i=i;im.forEach((x,k)=>x.hidden=k!==i);g.querySelector(".nb-cnt").textContent=(i+1)+" / "+n;});
 /* ================= ROUTER / WIRING ================= */
 let io, carTimer;
 const PAGES=["research","projects","people","news","publications","join"];
@@ -940,10 +994,10 @@ function wire(h){
 function openPost(p){
   if(!p) return;
   const [h]=splitCap(p), name=p.src==="linkedin"?"LinkedIn":"Instagram", d=p.date?String(p.date).slice(0,10).replace(/-/g,"."):"";
-  const body=String(p.body||p.text||"").trim();
+  const body=String(postB(p)).trim();
   const html=esc(body).replace(/(#[^\s#<]+)/g,'<span class="htag">$1</span>').split(/\n{2,}/).map(x=>`<p>${x.replace(/\n/g,"<br>")}</p>`).join("");
   const m=document.createElement("div"); m.className="nbox"; m.setAttribute("role","dialog"); m.setAttribute("aria-modal","true"); m.setAttribute("aria-label",h);
-  m.innerHTML=`<div class="nb-in"><button type="button" class="nb-x" aria-label="Close">×</button>${p.image?`<div class="nb-img"><img src="${esc(p.image)}" alt=""></div>`:""}<div class="nb-txt"><div class="nb-meta"><span class="src">${name}</span>${d}</div><h3>${esc(h)}</h3><div class="nb-body">${html}</div><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">${t("news.view").replace("{s}",name)} ↗</a></div></div>`;
+  m.innerHTML=`<div class="nb-in"><button type="button" class="nb-x" aria-label="Close">×</button>${(p.images&&p.images.length>1)?`<div class="nb-img nb-gal" data-i="0">${p.images.map((u,i)=>`<img src="${esc(u)}" alt=""${i?" hidden":""}>`).join("")}<button type="button" class="nb-prev" aria-label="Previous">‹</button><button type="button" class="nb-next" aria-label="Next">›</button><span class="nb-cnt">1 / ${p.images.length}</span></div>`:p.image?`<div class="nb-img"><img src="${esc((p.images&&p.images[0])||p.image)}" alt="" onerror="if(this.src!==this.dataset.fb){this.src=this.dataset.fb}" data-fb="${esc(p.image)}"></div>`:""}<div class="nb-txt"><div class="nb-meta"><span class="src">${name}</span>${d}</div><h3>${esc(h)}</h3><div class="nb-body">${html}</div>${p.src==="linkedin"?`<a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">${t("news.view").replace("{s}",name)} ↗</a>`:""}</div></div>`;
   const close=()=>{ m.remove(); document.removeEventListener("keydown",kd); document.body.style.overflow=""; }; const kd=e=>{ if(e.key==="Escape") close(); };
   m.onclick=e=>{ if(e.target===m||e.target.classList.contains("nb-x")) close(); }; document.addEventListener("keydown",kd);
   document.body.appendChild(m); document.body.style.overflow="hidden"; m.querySelector(".nb-x").focus();
