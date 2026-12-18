@@ -574,7 +574,7 @@ const GLAB={researchers:"r.res",phd:"r.phd",combined:"r.comb",ms:"r.ms",bs:"r.bs
 const nkey=s=>s.toLowerCase().replace(/[^a-z]/g,"");
 function topicPeople(ids){
   const A=new Map(); ids.forEach(id=>{ const p=PUBS.find(q=>q[0]===id); if(!p) return; p[2].split(";").forEach(s=>{ const [l,f]=s.split(","); if(!f) return; const key=nkey(l)+"|"+nkey(f); A.set(key,(A.get(key)||0)+1); }); });
-  const out=[]; Object.entries(GROUPS).forEach(([g,list])=>list.forEach(m=>{ const parts=m[0].split(" "), last=parts.pop(), key=nkey(last)+"|"+nkey(parts.join("")); if(A.has(key)) out.push({m,g,n:A.get(key)}); }));
+  const out=[]; ["postdoc","phd","combined","exchange","ms","bs","interns"].filter(g=>GROUPS[g]).map(g=>[g,GROUPS[g]]).forEach(([g,list])=>list.forEach(m=>{ const parts=m[0].split(" "), last=parts.pop(), key=nkey(last)+"|"+nkey(parts.join("")); if(A.has(key)) out.push({m,g,n:A.get(key)}); }));
   return out;
 }
 const TTL={en:0,ko:1,zh:2};
@@ -609,7 +609,7 @@ function viewTopic(k){
    </div></article>`).join("")}
    <div class="wrap t-foot">
      <h2 class="t-h rv"><span>${t("t.people")}</span></h2>
-     <ul class="tp-grid">${ppl.map(({m,g,n},j)=>`<li class="tp rv" style="transition-delay:${(j%6)*60}ms">${avatar(m[0],"av")}<div><h4>${esc(nm(m[0]))}</h4><span>${m[4]?esc(m[4]):t(GLAB[g])}</span><small>${t("t.pc").replace("{n}",n)}</small></div></li>`).join("")}</ul>
+     <ul class="tp-grid">${ppl.map(({m,g,n},j)=>`<li class="tp rv" style="transition-delay:${(j%6)*60}ms">${avatar(m[0],"av")}<div><h4>${esc(nm(m[0]))}</h4><span>${m[4]?esc(m[4]):t(GLAB[g])}</span></div></li>`).join("")}</ul>
      ${projBlock(k)}
      <h2 class="t-h rv"><span>${t("t.pubs")}</span><small>${pubs.length} ${t("pubs.n")}</small></h2>
      <div class="rv t-pubs">${pubs.map(p=>pubHTML(p,p[1])).join("")}</div>
@@ -757,6 +757,13 @@ function viewJoin(){
  const M=(...ks)=>({sec:ks.flatMap(k=>TV[k].sec),ov:ks.flatMap(k=>TV[k].ov),pubs:uni(...ks.map(k=>TV[k].pubs)).sort((a,b)=>a-b)});
  const T2={weather:M("atmosphere"),airquality:M("airquality","ghg"),hazards:M("wildfire","drought"),urban:TV.urban,carbon:TV.carbon,ocean:TV.ocean,cryosphere:TV.cryosphere};
  Object.keys(TV).forEach(k=>delete TV[k]); Object.assign(TV,T2);
+// v33: KJRS papers missing from the Wix list (user, 2026-12-18)
+(()=>{ const at=id=>PUBS.findIndex(p=>p[0]===id);
+ const A=[[246,2025,"Park, Sujeong; Kim, Hui-Jung; Kim, Youngseok; Lee, Yeonsu; Cho, Dongjin; Yoo, Cheolhee; Bae, Dukwon; Lee, Siwoo; Im, Jungho","Nationwide Local Climate Zone Mapping and Comparative Assessment of Urban Heat Island Effects in South Korea","Korean Journal of Remote Sensing","41(6), 1207-1223","https://doi.org/10.7780/kjrs.2025.41.6.20",["urban"],""],
+ [247,2025,"Kim, Youngseok; Park, Sujung; Kim, Huijung; Bae, Dukwon; Lee, Yeonsu; Lee, Siwoo; Chung, Inchae; Jegal, Sun; Doh, Hyunjin; Cho, Dongjin; Im, Jungho","Long-Term (2013–2024) Reconstructed All-Sky Land Surface Temperature from MODIS Integrating Machine Learning and Cloud Conditions for South Korea","Korean Journal of Remote Sensing","41(6), 1037-1056","https://doi.org/10.7780/kjrs.2025.41.6.9",["urban"],""]];
+ const B=[248,2025,"Lee, Yeonsu; Jegal, Sun; Lee, Siwoo; Son, Bokyung; Im, Jungho","Impact of Urban Tree Canopy on Land Surface Temperature and Green Space Inequities in Suwon, South Korea","Korean Journal of Remote Sensing","41(5), 843-857","https://doi.org/10.7780/kjrs.2025.41.5.11",["urban"],""];
+ if(at(246)<0){ PUBS.splice(at(19),0,...A); PUBS.splice(at(22),0,B); }
+})();
  PUBS.forEach(p=>{ p[7]=uni(p[7].map(mk)); });
  NEWS.forEach(n=>n.t=mk(n.t));
  SDGS.forEach(s=>s[3]=uni(s[3].map(mk)));
@@ -844,8 +851,27 @@ function projBlock(k){
   const l=PROJECTS.filter(p=>p[5].includes(k)); if(!l.length) return "";
   return `<h2 class="t-h rv"><span>${t("proj.topic")}</span><small>${l.length}</small></h2><ul class="tp-proj rv">${l.map(p=>`<li><span>${p[3]} · ${esc(t(PTYPE[p[4]]))}</span>${esc(pjTitle(p))}</li>`).join("")}</ul><p class="rv"><a class="more" href="#projects">${t("proj.more")} →</a></p>`;
 }
+if(typeof TV!=="undefined"&&TV.urban&&Array.isArray(TV.urban.pubs)&&!TV.urban.pubs.includes(246)) {TV.urban.pubs.push(246,247,248);const ix=id=>PUBS.findIndex(p=>p[0]===id);TV.urban.pubs.sort((a,b)=>ix(a)-ix(b));}
+// v35: Sujeong Park before Huijung Kim (user, 2026-12-18)
+(()=>{ const L=GROUPS.combined; if(!L) return; const a=L.findIndex(m=>/^Sujeong Park/.test(m[0])), b=L.findIndex(m=>/^Huijung Kim/.test(m[0])); if(a>b&&b>=0){ const [x]=L.splice(a,1); L.splice(b,0,x); } })();
+// v36: Soomin Hwang before Youngseok Kim (user, 2026-12-18)
+(()=>{ Object.values(GROUPS).forEach(L=>{ const a=L.findIndex(m=>/^Soomin Hwang/.test(m[0])), b=L.findIndex(m=>/^Youngseok Kim/.test(m[0])); if(a>b&&b>=0){ const [x]=L.splice(a,1); L.splice(b,0,x); } }); })();
+// v37: author name aliases -> member names (user, 2026-12-18)
+(()=>{ const AL=[["Kim, Hui-Jung","Kim, Huijung"],["Park, Sujung","Park, Sujeong"]]; PUBS.forEach(p=>{ AL.forEach(([a,b])=>{ p[2]=p[2].split(";").map(s=>s.trim()===a?" "+b:s).join(";").replace(/^ /,""); }); }); })();
+// v38: Dec-2026 papers from the user's sheet (2026-12-18)
+(()=>{ if(PUBS.some(p=>p[0]===249)) return;
+ const top=[[249,2026,"Chen, Junjie; Im, Jungho; Zhao, Yinghui; Zhen, Zhen; Yang, Guang","GUARD-net: A geostationary satellite-based network for near-real-time active fire detection under class imbalance","Remote Sensing of Environment","347, 115702","https://doi.org/10.1016/j.rse.2026.115702",["hazards"],""],
+ [250,2026,"Kim, Youngseok; Cho, Dongjin; Bae, Dukwon; Lee, Yeonsu; Lee, Siwoo; Bae, Sejeong; Im, Jungho","HELIOS-Net: Hourly daytime estimation of land surface temperature with integration of observational solar-cloud-satellite geometry and deep neural network","ISPRS Journal of Photogrammetry and Remote Sensing","242, 760-777","https://doi.org/10.1016/j.isprsjprs.2026.09.028",["urban"],""],
+ [251,2026,"Choo, Minki; Kim, Young Jun; Lee, Garyung; Chung, Inchae; Stroeve, Julienne; Im, Jungho","Nested generative downscaling of passive microwave satellite data for navigation-scale Arctic sea ice concentration forecasting","ISPRS Journal of Photogrammetry and Remote Sensing","242, 680-697","https://doi.org/10.1016/j.isprsjprs.2026.09.021",["cryosphere"],""],
+ [252,2026,"Bae, Sejeong; Lee, Gyeongbin; Chung, Inchae; Kim, Yejin; Kim, Youngseok; Im, Jungho; Hwang, Soomin; Son, Bokyung; Sung, Taejun","An Adaptive Dynamic AI-driven ParameTerization (ADAPT) framework for global hourly gross primary productivity estimation","ISPRS Journal of Photogrammetry and Remote Sensing","242, 648-664","https://doi.org/10.1016/j.isprsjprs.2026.09.024",["carbon"],""]];
+ const roof=[253,2026,"Tong, Lai Yiu; Li, Zhiwei; Yoo, Cheolhee; Jia, Siqi; Zhu, Rui; Im, Jungho","Rooftop solar supports carbon-neutral transition in Hong Kong's building sector","Communications Sustainability","1, 156","https://doi.org/10.1038/s44458-026-00157-0",[],""];
+ PUBS.unshift(...top); const i=PUBS.findIndex(p=>p[0]===1); PUBS.splice(i+1,0,roof);
+ const ix=id=>PUBS.findIndex(p=>p[0]===id);
+ [["hazards",249],["urban",250],["cryosphere",251],["carbon",252]].forEach(([k,id])=>{ const V=TV[k]; if(V&&Array.isArray(V.pubs)&&!V.pubs.includes(id)){ V.pubs.push(id); V.pubs.sort((a,b)=>ix(a)-ix(b)); } });
+})();
 
 Object.assign(NASA,{"m1": "assets/img/b45e8e221ffc.svg", "m2": "assets/img/65093bc06e10.svg", "m3": "assets/img/852cebbeb8e9.svg", "c_r": "assets/img/209aabe33420.svg", "c_p": "assets/img/a6462da1d114.svg", "c_t": "assets/img/cee37a7f71f5.svg"});
+(()=>{const F={"249": "assets/img/57bcb4e59c06.webp", "250": "assets/img/76656722b473.webp", "251": "assets/img/71efbd158387.webp", "252": "assets/img/3e0693dc9925.webp", "253": "assets/img/d5f71a852b7b.webp"};PUBS.forEach(p=>{if(F[p[0]])p[8]=F[p[0]];});})();
 /* ================= ROUTER / WIRING ================= */
 let io, carTimer;
 const PAGES=["research","projects","people","news","publications","join"];
